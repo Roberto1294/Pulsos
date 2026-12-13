@@ -265,11 +265,20 @@ const FOODS=[
  ['Tortilla de maíz (1)',60,1.5,12,.7],['Arroz cocido (1 taza)',205,4,45,.4],['Frijoles cocidos (½ taza)',115,7.5,20,.5],['Frijoles fritos (½ taza)',170,7,20,7],
  ['Huevo (1)',72,6,.4,5],['Pechuga de pollo (100 g)',165,31,0,3.6],['Carne de res magra (100 g)',217,26,0,12],['Pescado blanco (100 g)',105,23,0,1],
  ['Atún en agua (1 lata)',120,26,0,1],['Queso fresco (30 g)',80,5,1,6],['Leche (1 taza)',122,8,12,5],['Yogur griego (170 g)',150,15,8,4],
- ['Pupusa de queso (1)',290,12,30,13],['Pupusa revuelta (1)',320,14,30,16],['Tamal de pollo (1)',280,12,30,12],['Plátano frito (½)',180,1,28,8],
- ['Banano (1)',105,1.3,27,.4],['Manzana (1)',95,.5,25,.3],['Aguacate (½)',160,2,8.5,14.7],['Pan francés (1)',150,5,29,1.5],
+ ['Pupusa de queso (1)',290,12,30,13],['Pupusa revuelta (1)',320,14,30,16],['Tamal de pollo (1)',280,12,30,12],['Plátano frito (1)',360,2,56,16],
+ ['Banano (1)',105,1.3,27,.4],['Manzana (1)',95,.5,25,.3],['Aguacate (1)',320,4,17,29],['Pan francés (1)',150,5,29,1.5],
  ['Pan dulce (1)',260,5,40,9],['Pasta cocida (1 taza)',220,8,43,1.3],['Avena (½ taza seca)',150,5,27,3],['Mantequilla de maní (1 cda)',95,4,3,8],
  ['Proteína whey (1 scoop)',120,24,3,1.5],['Café con azúcar (1 taza)',40,0,10,0],['Gaseosa (1 lata)',140,0,39,0],['Papas fritas (porción)',365,4,48,17],
- ['Ensalada verde (1 plato)',30,2,6,0],['Papa cocida (1 mediana)',160,4,37,.2]
+ ['Ensalada verde (1 plato)',30,2,6,0,'ensalada'],['Papa cocida (1 mediana)',160,4,37,.2,'papas'],
+ ['Pupusa de frijol con queso (1)',300,12,34,13,'frijol queso'],['Pupusa de chicharrón (1)',330,13,30,18,'chicharron'],['Pupusa de loroco (1)',290,12,30,13,'loroco'],
+ ['Café negro (1 taza)',5,0,0,0,'cafe solo'],['Café con leche (1 taza)',90,4,9,4,'cafe leche'],['Jugo de naranja (1 vaso)',110,2,26,0,'jugo naranja'],['Licuado de frutas con leche (1 vaso)',220,8,38,5,'licuado batido banano fresa mango'],
+ ['Huevo frito (1)',90,6,.4,7,'huevos fritos estrellado estrellados'],['Huevos picados con tomate (2)',200,13,4,15,'huevos picados ranchero'],['Salchicha (1)',150,6,1,13,'salchichas'],
+ ['Crema (1 cda)',50,.5,1,5,'crema'],['Queso duro (30 g)',110,7,1,9,'queso duro'],['Pollo frito (1 pieza)',320,24,10,20,'pollo frito empanizado'],['Pollo asado (1 pieza)',250,30,0,14,'pollo asado'],
+ ['Hamburguesa (1)',520,26,40,28,'hamburguesa'],['Pizza (1 porción)',285,12,36,10,'pizza'],['Arroz con pollo (1 plato)',450,25,55,13,'arroz pollo'],['Sopa de res (1 plato)',320,24,25,13,'sopa res'],
+ ['Yuca frita con chicharrón (1 plato)',600,18,60,32,'yuca'],['Tortilla de harina (1)',140,4,24,3.5,'harina'],['Cereal con leche (1 taza)',230,8,40,5,'cereal'],
+ ['Galletas (3)',150,2,21,6,'galleta'],['Chocolate (barra pequeña)',230,3,25,13,'chocolate'],['Cerveza (1 lata)',150,1.5,13,0,'cerveza'],['Pan con frijoles (1)',230,9,40,3,'pan frijoles'],
+ ['Empanada de leche o frijol (1)',250,5,35,10,'empanada empanadas'],['Quesadilla salvadoreña (1 porción)',280,6,40,11,'quesadilla'],['Sándwich de jamón y queso (1)',350,18,32,16,'sandwich jamon'],
+ ['Tomate (1)',22,1,5,0,'tomate'],['Naranja (1)',60,1,15,0,'naranja'],['Sandía (1 taza)',46,1,12,0,'sandia'],['Piña (1 taza)',80,1,22,0,'pina']
 ];
 const ALERG=[['gluten','Gluten'],['lacteos','Lácteos'],['huevo','Huevo'],['frutos','Maní y frutos secos'],['pescado','Pescado'],['mariscos','Mariscos'],['soya','Soya']];
 const SLOTS={3:['des','alm','cena'],4:['des','alm','mer','cena'],5:['des','mer','alm','mer','cena']};
@@ -536,7 +545,7 @@ function rDieta(){
  </div></div>
  <div class="wrap pad"><div class="split"><div>
   <ul class="list">${pl.map(m=>`<li class="item">${chip(SI[m.slot],SC[m.slot])}<div style="flex:1 1 200px"><span class="tag">${SN[m.slot]}${m.f!==1?' · porción ×'+m.f.toFixed(1):''}</span><br><b>${esc(m.n)}</b><br><span class="mut small">${m.kcal} kcal · P ${m.p} · C ${m.c} · G ${m.g} g</span></div>
-   ${logged.has(m.n)?'<span class="done">✓ Listo</span>':`<button data-eat="${esc(m.n)}">Ya lo comí</button>`}</li>`).join('')}</ul>
+   ${logged.has(m.n)?'<span class="done">✓ Listo</span>':`<div class="row"><button data-eat="${esc(m.n)}">Ya lo comí</button><button class="lite" data-other="${m.slot}">Comí otra cosa</button></div>`}</li>`).join('')}</ul>
   <p class="mut small">El plan suma ${pt.kcal} kcal y ${pt.p} g de proteína. Las porciones se ajustan a tu meta.</p>
   <div class="row" style="margin-top:10px"><button class="lite" id="newd">Cambiar menú</button></div>
   ${sample()}
@@ -544,6 +553,15 @@ function rDieta(){
   ${today.length?`<ul class="list">${today.map(m=>`<li class="item"><div><b>${esc(m.n)}</b><br><span class="mut small">${SN[m.slot]||''} · ${r0(m.kcal)} kcal · P ${r0(m.p)} · C ${r0(m.c)} · G ${r0(m.g)} g</span></div><button class="lite" data-del="${esc(m.id)}">Borrar</button></li>`).join('')}</ul>`:'<p class="mut">Aún no registras comidas hoy.</p>'}
  </div>
  <div style="display:grid;gap:20px;align-content:start">
+  <div class="card" id="qcard"><div class="hd">${chip('chat','#16a34a','sm')}<div><p class="tag">Escribe lo que comiste</p><b>¿Qué comiste?</b></div></div>
+   <form id="qf" class="form">
+    <label>Comida<select id="qs">${Object.entries(SN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+    <label style="grid-column:1/-1">Descripción<textarea id="qt" rows="3" placeholder="Ej.: 2 pupusas revueltas, café con azúcar y medio plátano frito"></textarea></label>
+    <button style="grid-column:1/-1">Calcular calorías</button>
+   </form>
+   <div id="qres"></div>
+   <p class="note">Separa cada cosa con comas o con “y”. Los valores son aproximados: revisa cantidades antes de agregar.</p>
+  </div>
   <div class="card"><h3>Agregar alimento</h3>
    <form id="ff" class="form">
     <label style="grid-column:1/-1">Buscar alimento<input id="fq" list="fl" placeholder="Ej.: pupusa, tortilla, pollo…"><datalist id="fl">${FOODS.map(f=>`<option value="${esc(f[0])}">`).join('')}</datalist></label>
@@ -567,6 +585,48 @@ function rDieta(){
   </div>
  </div></div></div>`;
 }
+const norm=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const NUMW={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,medio:.5,media:.5,mitad:.5};
+const STOPW=new Set(['de','con','y','en','la','el','los','las','un','una','al','del','taza','tazas','vaso','vasos','porcion','pieza','piezas','plato','cda','mediana','pequena','lata','barra']);
+const stem=w=>w.length>4?w.replace(/(es|s)$/,''):w.replace(/s$/,'');
+const words=x=>norm(x).split(/[^a-z0-9ñ]+/).filter(w=>w&&!STOPW.has(w)).map(stem);
+const FKEYS=FOODS.map(f=>[...new Set(words(f[0].replace(/\(.*?\)/g,'')+' '+(f[5]||'')).filter(w=>w.length>2&&!/^\d+$/.test(w)))]);
+let QI=[],QT='',QS='';
+function parseFood(txt){
+ return norm(txt).split(/,|;|\n|\+|\s+y\s+/).map(x=>x.trim()).filter(Boolean).map(piece=>{
+  let q=1,m=piece.match(/^(\d+)\s*\/\s*(\d+)/)||piece.match(/^(\d+(?:[.,]\d+)?)/);
+  if(m)q=m[2]?num(m[1])/num(m[2]):num(m[1]);else{const w=piece.split(/\s+/)[0];if(NUMW[w])q=NUMW[w]}
+  if(/\by medi[oa]\b/.test(piece))q+=.5;
+  const whole=matchF(piece);
+  if(/ con /.test(piece)&&!(whole&&/ con /.test(norm(whole[0])))){
+   const parts=piece.split(/ con /).map(x=>x.trim()).filter(Boolean),ms=parts.map(matchF);
+   if(ms.every(Boolean))return parts.map((t,j)=>({txt:t,f:ms[j],q:j?1:(q||1),k:''}));
+  }
+  return [{txt:piece,f:whole,q:q||1,k:''}];
+ }).flat();
+}
+function matchF(piece){
+ const pw=new Set(words(piece));let best=null,bs=0;
+ FKEYS.forEach((ks,i)=>{const h=ks.filter(k=>pw.has(k)).length;if(!h)return;const sc=h+h/ks.length;if(sc>bs){bs=sc;best=FOODS[i]}});
+ return best;
+}
+function qTot(){return QI.reduce((a,x)=>{if(x.f){a.k+=x.f[1]*x.q;a.p+=x.f[2]*x.q;a.c+=x.f[3]*x.q;a.g+=x.f[4]*x.q}else a.k+=num(x.k);return a},{k:0,p:0,c:0,g:0})}
+function rq(){
+ const el=$('#qres');if(!el)return;if(!QI.length){el.innerHTML='';return}
+ const t=qTot();
+ el.innerHTML=`<ul class="list" style="margin-top:12px">${QI.map((x,i)=>`<li class="item" style="background:var(--bg);flex-wrap:nowrap;gap:8px"><div style="flex:1 1 auto"><b>${x.f?esc(x.f[0]):'“'+esc(x.txt)+'”'}</b><br><span class="mut small">${x.f?r0(x.f[1]*x.q)+' kcal':'No lo encontré: escribe sus kcal'}</span></div>
+  ${x.f?`<label class="small">Cantidad<input type="number" inputmode="decimal" step="0.5" min="0" value="${x.q}" data-qq="${i}" style="width:84px"></label>`:`<label class="small">kcal<input inputmode="numeric" value="${esc(x.k)}" data-qk="${i}" style="width:84px"></label>`}
+  <button type="button" class="lite round" data-qx="${i}" aria-label="Quitar">×</button></li>`).join('')}</ul>
+  <p style="margin:12px 0 8px"><b>Total: ${r0(t.k)} kcal</b> <span class="mut small">· P ${r0(t.p)} · C ${r0(t.c)} · G ${r0(t.g)} g</span></p>
+  <div class="row"><button type="button" id="qadd">${ic('check')} Agregar al registro</button><button type="button" class="lite" id="qclr">Cancelar</button></div>`;
+ el.querySelectorAll('[data-qq]').forEach(i=>i.onchange=()=>{QI[+i.dataset.qq].q=num(i.value);rq()});
+ el.querySelectorAll('[data-qk]').forEach(i=>i.onchange=()=>{QI[+i.dataset.qk].k=i.value;rq()});
+ el.querySelectorAll('[data-qx]').forEach(b=>b.onclick=()=>{QI.splice(+b.dataset.qx,1);rq()});
+ $('#qclr').onclick=()=>{QI=[];QT='';$('#qt').value='';rq()};
+ $('#qadd').onclick=()=>{const t=qTot();if(t.k<=0){toast('Falta calcular o escribir las calorías');return}
+  const n=($('#qt').value.trim()||QI.map(x=>x.f?x.f[0]:x.txt).join(', ')).slice(0,90);const sl=$('#qs').value;
+  QI=[];QT='';QS='';logMeal({n:n.charAt(0).toUpperCase()+n.slice(1),kcal:t.k,p:t.p,c:t.c,g:t.g},sl)};
+}
 function bDieta(){
  const sec=$('#s-dieta'),k=dkey();
  sec.querySelectorAll('[data-eat]').forEach(b=>b.onclick=()=>{const m=plan(k).find(x=>x.n===b.dataset.eat);if(m)logMeal(m,m.slot)});
@@ -580,6 +640,11 @@ function bDieta(){
   if(!n||!kc){toast('Escribe al menos nombre y calorías');return}
   logMeal({n,kcal:kc,p:num($('#cp').value),c:num($('#cc').value),g:num($('#cg').value)},$('#fs').value)};
  if(AI.img){$('#photo').hidden=false;$('#pf').onchange=photoEstimate}
+ if(QS)$('#qs').value=QS;else $('#qs').value=$('#fs').value;
+ $('#qt').value=QT;$('#qt').oninput=()=>{QT=$('#qt').value};$('#qs').onchange=()=>{QS=$('#qs').value};
+ $('#qf').onsubmit=e=>{e.preventDefault();const v=$('#qt').value.trim();if(!v){toast('Escribe lo que comiste');return}QI=parseFood(v);rq();if(QI.some(x=>!x.f))toast('Algunas cosas no las encontré: escribe sus calorías')};
+ sec.querySelectorAll('[data-other]').forEach(b=>b.onclick=()=>{QS=b.dataset.other;$('#qs').value=QS;$('#qcard').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#qt').focus(),300)});
+ rq();
 }
 async function photoEstimate(){
  const f=$('#pf').files[0];if(!f||photoBusy)return;photoBusy=true;$('#pn').textContent='Analizando la foto…';
