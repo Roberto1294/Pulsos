@@ -159,6 +159,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}
  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z"/></symbol>
  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+ <symbol id="i-steps" viewBox="0 0 24 24"><path d="M8 3c2 0 3 2.5 3 5.5S9.8 13 8 13 5 11.5 5 8.5 6 3 8 3zM6 15.5h4V18a2 2 0 0 1-4 0zM16 7c2 0 3 2.5 3 5.5S17.8 17 16 17s-3-1.5-3-4.5S14 7 16 7zM14 19.5h4"/></symbol>
  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h7"/></symbol>
 </svg>
 <header class="top">
@@ -284,7 +285,7 @@ const ALERG=[['gluten','Gluten'],['lacteos','Lácteos'],['huevo','Huevo'],['frut
 const SLOTS={3:['des','alm','cena'],4:['des','alm','mer','cena'],5:['des','mer','alm','mer','cena']};
 const SN={des:'Desayuno',alm:'Almuerzo',mer:'Merienda',cena:'Cena'};
 
-const DEF={nombre:'',sexo:'h',edad:30,alt:170,peso:78,act:1.375,meta:'grasa',nivel:'principiante',eq:'mancuernas',dias:3,dieta:'omni',alerg:[],comidas:4,u:'lb',seedR:0,seedD:0,
+const DEF={nombre:'',sexo:'h',edad:30,alt:170,peso:78,act:1.375,meta:'grasa',nivel:'principiante',eq:'mancuernas',dias:3,dieta:'omni',alerg:[],comidas:4,u:'lb',seedR:0,seedD:0,pasosMeta:8000,
  rem:{agua:true,aguaCada:2,entrenoOn:true,entreno:'18:00',comidasOn:true,horas:['07:00','12:30','19:00']}};
 
 /* ---------- estado y guardado ---------- */
@@ -394,6 +395,7 @@ function dayTot(k){
  return t;
 }
 const water=k=>(items.get('a-'+k)||{}).n||0;
+const steps=k=>(items.get('s-'+k)||{}).n||0;
 function lastFor(ex){
  const w=all('wk').filter(x=>(x.sets||[]).some(s=>s.ex===ex)).sort((a,b)=>b.ts-a.ts)[0];
  return w?{date:w.date,sets:w.sets.filter(s=>s.ex===ex)}:null;
@@ -445,6 +447,11 @@ function rHoy(){
     <div class="hd">${chip('drop','#1ea7fd','sm')}<div style="flex:1"><p class="tag">Agua</p><b>${w} de ${T.agua} vasos</b> <span class="mut small">· ${(w*0.25).toFixed(2).replace(/0$/,'')} L</span></div></div>
     <div class="wbar"><button class="lite round" id="wminus" aria-label="Quitar un vaso">−</button><div class="track"><i style="width:${Math.min(100,w/T.agua*100)}%;background:#1ea7fd"></i></div><button class="round" id="wplus" aria-label="Agregar un vaso" style="background:#1ea7fd">+</button></div>
    </div>
+   <div class="hcard">
+    <div class="hd">${chip('steps','#14b8a6','sm')}<div style="flex:1"><p class="tag">Pasos de hoy</p><b>${steps(k).toLocaleString('es')} de ${(+P.pasosMeta).toLocaleString('es')}</b> <span class="mut small">· ${(steps(k)*0.00075).toFixed(1)} km</span></div></div>
+    <div class="track"><i style="width:${Math.min(100,steps(k)/P.pasosMeta*100)}%;background:#14b8a6"></i></div>
+    <form class="row" id="sf" style="margin-top:12px"><input id="sv" inputmode="numeric" placeholder="Pasos de hoy" style="flex:1 1 110px"><button>Guardar</button><button type="button" class="lite" id="spaste">Pegar de Salud</button></form>
+   </div>
    <div class="hcard qa">
     <a href="#dieta">${chip('food','#ff5a36')}Comida</a>
     <a href="#entreno">${chip('dumbbell','#2337ff')}Entreno</a>
@@ -474,6 +481,8 @@ function rHoy(){
 function bHoy(){
  const k=dkey(),T=targets();
  $("#wplus")&&($("#wplus").onclick=()=>put('a-'+k,{k:'agua',date:k,n:Math.min(T.agua+6,water(k)+1)}));
+ $('#sf').onsubmit=e=>{e.preventDefault();const n=r0(num(String($('#sv').value).replace(/[.,\s](?=\d{3}\b)/g,'')));if(n<0||n>100000){toast('Escribe un número de pasos válido');return}put('s-'+k,{k:'pasos',date:k,n,ts:Date.now()});toast('Pasos guardados')};
+ $('#spaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();const m=String(t).replace(/[.,\s](?=\d{3}\b)/g,'').match(/\d+(?:\.\d+)?/);if(!m)throw 0;const n=r0(num(m[0]));put('s-'+k,{k:'pasos',date:k,n,ts:Date.now()});toast('Pasos de Salud: '+n.toLocaleString('es'))}catch(e){toast('No encontré pasos copiados. Corre tu atajo de pasos o escríbelos.')}};
  $("#wminus")&&($("#wminus").onclick=()=>put('a-'+k,{k:'agua',date:k,n:Math.max(0,water(k)-1)}));
  const en=$('#eatnext');
  if(en)en.onclick=()=>{const logged=new Set(all('meal').filter(m=>m.date===k).map(m=>m.n));const m=plan(k).find(x=>!logged.has(x.n));if(m)logMeal(m,m.slot)};
@@ -673,6 +682,8 @@ function weekSum(){
  if(logged.length&&avg<T.kcal*.8)tips.push('Estás comiendo bastante menos de lo planeado; eso puede costarte energía y músculo.');
  if(wks<P.dias)tips.push(`Hiciste ${wks} de ${P.dias} entrenos esta semana. Agenda el siguiente a la hora de tu recordatorio.`);
  else tips.push('Cumpliste todos los entrenos de la semana. Intenta subir peso o repeticiones en el próximo.');
+ const pasosAvg=r0(days.reduce((a,d)=>a+steps(d),0)/7);
+ if(pasosAvg&&pasosAvg<P.pasosMeta*.7)tips.push(`Promedio de pasos: ${pasosAvg.toLocaleString('es')} al día. Una caminata de 20 minutos suma unos 2.000.`);
  if(aguaAvg<T.agua*.7)tips.push(`Promedio de agua: ${aguaAvg} vasos al día. Ten una botella a la vista.`);
  if(dW!=null&&P.meta==='grasa'&&dW>0.3)tips.push('Tu peso subió estas dos semanas; baja unas 150 kcal o suma 2.000 pasos al día.');
  if(dW!=null&&P.meta==='musculo'&&dW<0)tips.push('Tu peso bajó y buscas ganar músculo: agrega una merienda de 200–300 kcal.');
@@ -696,6 +707,8 @@ function rProgreso(){
   <div class="grid" style="margin-top:28px">
    <div><h2>Calorías, últimos 7 días</h2><p class="mut small">La línea marca tu meta de ${T.kcal} kcal.</p>
     <div class="bars">${W.days.map((d,i)=>{const v=W.tots[i].kcal;return`<div class="br"><span>${DIAS[parseD(d).getDay()].slice(0,3)} ${fdate(d)}</span><div class="t"><i class="${v>T.kcal*1.05?'over':''}" style="width:${v/mx*100}%"></i><s style="left:${T.kcal/mx*100}%"></s></div><b>${v||'—'}</b></div>`}).join('')}</div></div>
+   <div><h2>Pasos, últimos 7 días</h2><p class="mut small">La línea marca tu meta de ${(+P.pasosMeta).toLocaleString('es')} pasos.</p>
+    <div class="bars">${W.days.map(d=>{const v=steps(d),mx2=Math.max(P.pasosMeta*1.3,...W.days.map(steps));return`<div class="br"><span>${DIAS[parseD(d).getDay()].slice(0,3)} ${fdate(d)}</span><div class="t"><i style="width:${v/mx2*100}%;background:#14b8a6"></i><s style="left:${P.pasosMeta/mx2*100}%"></s></div><b>${v?v.toLocaleString('es'):'—'}</b></div>`}).join('')}</div></div>
    <div><h2>Entrenos por semana</h2><p class="mut small">Meta: ${P.dias} por semana.</p>
     <div class="bars">${wkByWeek.map(w=>`<div class="br"><span>sem. ${w.l}</span><div class="t"><i class="${w.n>=P.dias?'':''}" style="width:${Math.min(100,w.n/Math.max(P.dias,1)*100)}%"></i></div><b>${w.n}</b></div>`).join('')}</div></div>
   </div>
@@ -751,6 +764,7 @@ function rPerfil(){
    <label>Nivel<select id="p-nivel">${o('principiante','Principiante',P.nivel)}${o('intermedio','Intermedio',P.nivel)}${o('avanzado','Avanzado',P.nivel)}</select></label>
    <label>Equipo<select id="p-eq">${o('casa','Casa sin equipo',P.eq)}${o('mancuernas','Mancuernas',P.eq)}${o('gym','Gimnasio',P.eq)}</select></label>
    <label>Días por semana<select id="p-dias">${[2,3,4,5,6].map(d=>o(d,d+' días',P.dias)).join('')}</select></label>
+   <label>Meta de pasos diarios<input id="p-pasos" type="number" inputmode="numeric" min="1000" step="500" value="${P.pasosMeta}"></label>
   </div>
   <h2 style="margin-top:24px">Alimentación</h2>
   <div class="form">
@@ -785,7 +799,7 @@ function bPerfil(){
   const kg=u==='lb'?pv/2.20462:pv;
   if(kg<30||kg>300){toast('Revisa el peso');return}
   const np={nombre:g('p-nombre').value.trim().slice(0,40),sexo:g('p-sexo').value,edad:Math.min(100,Math.max(14,num(g('p-edad').value)||30)),alt:Math.min(230,Math.max(120,num(g('p-alt').value)||170)),
-   u,peso:Math.round(kg*10)/10,act:num(g('p-act').value),meta:g('p-meta').value,nivel:g('p-nivel').value,eq:g('p-eq').value,dias:+g('p-dias').value,dieta:g('p-dieta').value,comidas:+g('p-comidas').value,
+   u,peso:Math.round(kg*10)/10,act:num(g('p-act').value),meta:g('p-meta').value,nivel:g('p-nivel').value,eq:g('p-eq').value,dias:+g('p-dias').value,pasosMeta:Math.min(50000,Math.max(1000,r0(num(g('p-pasos').value))||8000)),dieta:g('p-dieta').value,comidas:+g('p-comidas').value,
    alerg:ALERG.map(a=>a[0]).filter(k=>g('al-'+k).checked),seedR:P.seedR,seedD:P.seedD,
    rem:{agua:g('r-agua').checked,aguaCada:+g('r-aguaCada').value,entrenoOn:g('r-entrenoOn').checked,entreno:g('r-entreno').value||'18:00',comidasOn:g('r-comidasOn').checked,horas:[0,1,2].map(i=>g('r-h'+i).value).filter(Boolean)}};
   document.activeElement&&document.activeElement.blur();
@@ -808,7 +822,7 @@ function bPerfil(){
   }catch(e){toast('Ese archivo no es una copia de Pulso')}
   g('rs').value='';
  };
- g('wipe').onclick=()=>ask('¿Borrar todos tus datos?','Se eliminarán tu perfil, comidas, entrenos, pesos y agua. No se puede deshacer.',async()=>{
+ g('wipe').onclick=()=>ask('¿Borrar todos tus datos?','Se eliminarán tu perfil, comidas, entrenos, pesos, pasos y agua. No se puede deshacer.',async()=>{
   const ids=[...items.keys()];items.clear();sync();
   if(mode==='db'){for(const id of ids){try{await db.doc(base+'/'+id).delete()}catch(e){}}}else lsSave();
   toast('Datos borrados');
@@ -825,7 +839,7 @@ function context(){
  return `Eres el coach de la app Pulso: entrenador personal y nutricionista. Responde en español neutro y cercano, breve (máx. 180 palabras), con pasos concretos. Si hay dolor, lesión o condición médica, sugiere consultar a un profesional. No inventes datos del usuario.
 PERFIL: ${P.sexo==='h'?'hombre':'mujer'}, ${P.edad} años, ${P.alt} cm, peso ${fw(curKg())}, meta ${P.meta}, nivel ${P.nivel}, equipo ${P.eq}, ${P.dias} días/sem, dieta ${P.dieta}, alergias: ${P.alerg.join(', ')||'ninguna'}.
 METAS DIARIAS: ${T.kcal} kcal, P ${T.p} g, C ${T.c} g, G ${T.g} g, agua ${T.agua} vasos.
-HOY (${DIAS[new Date().getDay()]}): comido ${t.kcal} kcal, P ${r0(t.p)} g; agua ${water(k)} vasos; rutina de hoy: ${R?R.n+' ('+R.list.map(e=>e.n).join(', ')+')':'descanso'}.
+HOY (${DIAS[new Date().getDay()]}): comido ${t.kcal} kcal, P ${r0(t.p)} g; agua ${water(k)} vasos; pasos ${steps(k)} (meta ${P.pasosMeta}); rutina de hoy: ${R?R.n+' ('+R.list.map(e=>e.n).join(', ')+')':'descanso'}.
 SEMANA: ${W.wks} entrenos, kcal promedio ${W.avg||'sin datos'}, cambio de peso 2 semanas ${W.dW==null?'sin datos':fw(W.dW)}.
 ÚLTIMOS ENTRENOS:\n${last||'ninguno'}`;
 }
