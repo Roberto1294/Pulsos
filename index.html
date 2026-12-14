@@ -114,6 +114,12 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
 .set{display:grid;grid-template-columns:2em 1fr 1fr;gap:6px;align-items:center;font-size:13px}
 .set input{padding:6px 8px;text-align:center}
+.rlist{display:grid;gap:10px}
+.rcard{display:flex;gap:14px;align-items:center;justify-content:flex-start;width:100%;background:var(--surf);color:var(--ink);border-radius:20px;padding:16px;font-weight:500;border:2px solid transparent;text-align:start}
+.rcard[aria-pressed=true]{border-color:var(--act)}
+.rcard b{display:block;font-size:17px}.rcard .mut{display:block;font-weight:500}
+.badge{width:42px;height:42px;border-radius:12px;background:#f59e0b;color:#111;display:grid;place-items:center;font:800 18px Archivo,sans-serif;flex:none}
+.pill{display:inline-block;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;margin-bottom:4px}
 .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .days button{flex:none}
 .days button[aria-pressed=false]{background:var(--surf);color:var(--ink)}
@@ -503,8 +509,10 @@ function rEntreno(){
   <div class="week" style="margin-top:16px">${[1,2,3,4,5,6,0].map(d=>{const r=rs.find(x=>x.wd===d);return`<div class="${r?'tr':''} ${d===wd?'today':''}"><b>${DC[d]}</b><br>${r?ic('dumbbell'):'<span class="mut">Libre</span>'}</div>`}).join('')}</div>
  </div></div>
  <div class="wrap pad"><div class="split"><div>
-  <div class="days" role="group" aria-label="Día de rutina">${rs.map((d,i)=>`<button data-day="${i}" aria-pressed="${i===routineDay}">${DIAS[d.wd].slice(0,3)} · ${esc(d.n)}</button>`).join('')}</div>
-  <h2 style="margin-top:18px">${esc(R.n)}</h2>
+  <h2>Rutinas</h2>
+  <div class="rlist" role="group" aria-label="Rutinas">${rs.map((d,i)=>{const mm=[...new Set(d.list.filter(e=>e.t!=='core'&&e.t!=='cardio').flatMap(e=>MUS[e.t]))],mus=mm.length>=5?'Cuerpo completo':mm.join(', ');const min=r0(d.list.reduce((a,e)=>a+e.s*(e.d+40),0)/60);
+   return`<button class="rcard" data-day="${i}" aria-pressed="${i===routineDay}"><span class="badge">${'ABCDEF'[i]}</span><span style="flex:1">${d.wd===wd?'<span class="pill">Hoy</span>':''}<b>${esc(mus)}</b><span class="mut small">${DIAS[d.wd]} · ${min} min · ${d.list.length} ejercicios</span></span></button>`}).join('')}</div>
+  <h2 style="margin-top:24px">Rutina ${'ABCDEF'[routineDay]} · ${esc(R.n)}</h2>
   <p class="mut small">Calienta 5 minutos antes. Anota repeticiones y peso (${P.u}) de cada serie y guarda al terminar.</p>
   ${R.list.map((e,ei)=>{
    const L=e.t==='cardio'||e.t==='core'?null:lastFor(e.n);
@@ -518,16 +526,65 @@ function rEntreno(){
   <div class="row" style="margin-top:16px"><button class="acc" id="savewk">Guardar entrenamiento</button><button class="lite" id="newr">Otra variante de rutina</button><button class="lite" id="askc">Preguntarle a Claude</button></div><div id="cbox-e"></div>
   ${sample()}
  </div>
- <div><div class="card"><h3>Historial</h3>
-  ${hist.length?`<ul class="list">${hist.map(h=>{const vol=(h.sets||[]).reduce((a,s)=>a+s.reps*(s.kg||0),0);return`<li class="item"><div><b>${esc(h.dia)}</b><br><span class="mut small">${fdate(h.date)} · ${(h.sets||[]).length} series${vol?' · volumen '+r0(toU(vol)).toLocaleString('es')+' '+P.u:''}</span></div><button class="lite" data-del="${esc(h.id)}" aria-label="Borrar entreno">Borrar</button></li>`}).join('')}</ul>`
+ <div><div class="card" id="fcard" style="margin-bottom:16px"><div class="hd">${chip('bolt','#ff5a36','sm')}<div><p class="tag">¿Entrenaste algo distinto?</p><b>Entreno libre</b></div></div>
+  <form id="wf2" class="form"><label>Fecha<input type="date" id="fd" value="${dkey()}"></label>
+   <label style="grid-column:1/-1">Lo que hiciste<textarea id="ft" rows="4" placeholder="Ej.: press inclinado con mancuerna 3x10 25 lb&#10;aperturas en máquina 3x10&#10;elíptica 10 min"></textarea></label>
+   <button style="grid-column:1/-1">Revisar</button></form>
+  <div id="fres"></div>
+  <p class="note">Un ejercicio por línea o separado por comas. Escribe series × repeticiones (3x10), el peso (25 lb) y los minutos de cardio.</p></div>
+ <div class="card"><h3>Historial</h3>
+  ${hist.length?`<ul class="list">${hist.map(h=>{const vol=(h.sets||[]).reduce((a,s)=>a+(s.reps||0)*(s.kg||0),0),cm=(h.sets||[]).reduce((a,s)=>a+(s.min||0),0),ns=(h.sets||[]).filter(s=>!s.cardio).length;return`<li class="item"><div><b>${esc(h.dia)}</b><br><span class="mut small">${fdate(h.date)} · ${ns} series${cm?' · cardio '+cm+' min':''}${vol?' · volumen '+r0(toU(vol)).toLocaleString('es')+' '+P.u:''}</span></div><button class="lite" data-del="${esc(h.id)}" aria-label="Borrar entreno">Borrar</button></li>`}).join('')}</ul>`
   :'<p class="mut">Aún no hay entrenamientos guardados. Completa las series de hoy y pulsa Guardar.</p>'}
  </div></div></div></div>`;
+}
+const MUS={push:['Pecho','Hombro','Tríceps'],pull:['Espalda','Bíceps'],legs:['Piernas'],core:['Abdomen'],cardio:['Cardio']};
+const GK=[['Pecho',/pecho|banca|inclinad|declinad|apert|pec ?deck|fondos|flexion|cruce/],['Hombro',/hombro|militar|lateral|pajaro|arnold/],['Tríceps',/tricep|frances|patada/],['Bíceps',/bicep|curl(?! femoral)|martillo/],['Espalda',/espalda|dorsal|remo|jalon|dominada|pull/],['Piernas',/pierna|sentadilla|prensa|zancada|femoral|cuadricep|gluteo|hip thrust|pantorrilla|talon|rumano|peso muerto/],['Abdomen',/abdom|plancha|crunch|core|oblicuo/]];
+const CARD=/eliptica|caminadora|cinta|bici|spinning|correr|trotar|cardio|escaladora|cuerda|caminar|caminata|natacion|nadar/;
+const grp=n=>{const t=norm(n);const g=GK.find(x=>x[1].test(t));return g?g[0]:''};
+let FI=[],FT='';
+function parseWk(txt){
+ return txt.split(/\n|,|;/).map(x=>x.trim()).filter(Boolean).map(raw=>{
+  let t=' '+raw+' ';const o={n:'',s:'',r:'',w:'',min:'',cardio:false};let m;
+  if((m=t.match(/(\d+)\s*(?:minutos|minuto|mins|min|mini)\b/i))){o.min=m[1];t=t.replace(m[0],' ')}
+  if((m=t.match(/(\d+(?:[.,]\d+)?)\s*(lbs|lb|libras|libra|kg|kilos|kilo)\b/i))){let v=num(m[1]);const isKg=/k/i.test(m[2]);if(isKg&&P.u==='lb')v=r0(v*2.20462);if(!isKg&&P.u==='kg')v=Math.round(v/2.20462*10)/10;o.w=String(v);t=t.replace(m[0],' ')}
+  if((m=t.match(/(\d+)\s*[x×]\s*(\d+)/i))){o.s=m[1];o.r=m[2];t=t.replace(m[0],' ')}
+  else{
+   if((m=t.match(/(\d+)\s*(?:series|serie|sets|set|repeticiones|repeticion|rondas|veces)\b(?:\s*de\s*(\d+)\b)?/i))){o.s=m[1];o.r=m[2]||'';t=t.replace(m[0],' ')}
+   if(!o.r&&(m=t.match(/(\d+)\s*(?:reps?|repeticiones)?\s*cada\s*un[oa]/i))){o.r=m[1];t=t.replace(m[0],' ')}
+   if(!o.r&&(m=t.match(/\bde\s+(\d+)\s*(?:reps?|repeticiones)?\b/i))){o.r=m[1];t=t.replace(m[0],' ')}
+  }
+  t=t.replace(/\bcada\s*un[oa]\b/gi,' ').replace(/^\s*(hoy\s+)?(hice|hize|realic[eé]|trabaj[eé])\b/i,' ').replace(/\b(reps?|repeticiones|series)\b/gi,' ').replace(/\s+(de|y|con)\s*$/i,' ').replace(/^\s*(de|y)\s+/i,' ').replace(/[.:]+\s*$/,'').replace(/\s+/g,' ').trim();
+  o.n=t.charAt(0).toUpperCase()+t.slice(1);
+  o.cardio=CARD.test(norm(t))||(!!o.min&&!o.s);
+  o.skip=!/\d/.test(raw)&&/trabaj|hoy|entren/i.test(raw);
+  return o;
+ }).filter(o=>o.n&&!o.skip);
+}
+function rf(){
+ const el=$('#fres');if(!el)return;if(!FI.length){el.innerHTML='';return}
+ const F=(i,f,l,mode)=>`<label class="small" style="flex:1">${l}<input inputmode="${mode}" value="${esc(FI[i][f])}" data-f="${i}|${f}"></label>`;
+ el.innerHTML=`<div style="display:grid;gap:8px;margin-top:12px">${FI.map((x,i)=>`<div class="ex" style="margin:0;background:var(--bg)"><div class="row" style="flex-wrap:nowrap">${chip(x.cardio?'heart':'dumbbell',x.cardio?TC.cardio:'#2337ff','sm')}<input value="${esc(x.n)}" data-f="${i}|n" aria-label="Ejercicio" style="flex:1"><button type="button" class="lite round" data-fx="${i}" aria-label="Quitar">×</button></div>
+  <div class="row" style="margin-top:8px;flex-wrap:nowrap">${x.cardio?F(i,'min','Minutos','numeric'):F(i,'s','Series','numeric')+F(i,'r','Reps','numeric')+F(i,'w','Peso '+P.u,'decimal')}</div></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button type="button" class="acc" id="fsave">${ic('check')} Guardar entreno libre</button><button type="button" class="lite" id="fclr">Cancelar</button></div>`;
+ el.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{const[a,f]=i.dataset.f.split('|');FI[+a][f]=i.value});
+ el.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{FI.splice(+b.dataset.fx,1);rf()});
+ $('#fclr').onclick=()=>{FI=[];FT='';$('#ft').value='';rf()};
+ $('#fsave').onclick=()=>{
+  const sets=[];FI.forEach(x=>{const n=x.n.trim();if(!n)return;if(x.cardio)sets.push({ex:n,reps:0,kg:0,min:num(x.min),cardio:1});else{const k=Math.min(20,Math.max(1,r0(num(x.s))||1));for(let j=0;j<k;j++)sets.push({ex:n,reps:num(x.r),kg:Math.round(fromU(num(x.w))*10)/10})}});
+  if(!sets.length){toast('Agrega al menos un ejercicio');return}
+  const groups=[...new Set(FI.map(x=>x.cardio?'Cardio':grp(x.n)).filter(Boolean))];
+  const id='x'+Date.now(),d=$('#fd').value||dkey();FI=[];FT='';
+  put(id,{k:'wk',date:d,dia:'Libre · '+(groups.join(', ')||'Entreno'),sets,ts:Date.now(),libre:1});toast('Entreno libre guardado',{label:'Deshacer',fn:()=>del(id)});
+ };
 }
 function bEntreno(){
  const sec=$('#s-entreno');
  sec.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{routineDay=+b.dataset.day;render()});
  sec.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{const[d,e,s,f]=i.dataset.k.split('|');const key=d+'|'+e;(draft[key]=draft[key]||[])[s]={...(draft[key][s]||{}),[f]:i.value}});
  sec.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>del(b.dataset.del,true));
+ $('#ft').value=FT;$('#ft').oninput=()=>{FT=$('#ft').value};
+ $('#wf2').onsubmit=e=>{e.preventDefault();const v=$('#ft').value.trim();if(!v){toast('Escribe lo que hiciste');return}FI=parseWk(v);if(!FI.length)toast('No encontré ejercicios: escribe uno por línea');rf()};
+ rf();
  $('#askc').onclick=()=>askClaude('Revisa mis últimos entrenos y dime qué hacer en mi próxima sesión: ejercicios, series, repeticiones y peso. Si conviene cambiar algo de la rutina, dímelo.','#cbox-e');
  $('#newr').onclick=()=>{if(!saved){P.seedR++;render();return}put('perfil',{...items.get('perfil'),seedR:P.seedR+1})};
  $('#savewk').onclick=()=>{
@@ -835,7 +892,7 @@ const chat=[];let chatBusy=false,ctl=null;
 const QUICK=['¿Qué entreno hoy si solo tengo 30 minutos?','Ideas de cena alta en proteína con comida típica','¿Cómo ajusto mi plan si no bajo de peso?','Sugiere mi siguiente entrenamiento'];
 function context(){
  const T=targets(),k=dkey(),t=dayTot(k),R=todayR(),W=weekSum();
- const last=all('wk').sort((a,b)=>b.ts-a.ts).slice(0,6).map(w=>`${w.date} ${w.dia}: `+(w.sets||[]).map(s=>`${s.ex} ${s.reps}r${s.kg?'@'+r0(toU(s.kg))+P.u:''}`).join(', ')).join('\n');
+ const last=all('wk').sort((a,b)=>b.ts-a.ts).slice(0,6).map(w=>`${w.date} ${w.dia}: `+(w.sets||[]).map(s=>s.cardio?`${s.ex} ${s.min} min`:`${s.ex} ${s.reps}r${s.kg?'@'+r0(toU(s.kg))+P.u:''}`).join(', ')).join('\n');
  return `Eres el coach de la app Pulso: entrenador personal y nutricionista. Responde en español neutro y cercano, breve (máx. 180 palabras), con pasos concretos. Si hay dolor, lesión o condición médica, sugiere consultar a un profesional. No inventes datos del usuario.
 PERFIL: ${P.sexo==='h'?'hombre':'mujer'}, ${P.edad} años, ${P.alt} cm, peso ${fw(curKg())}, meta ${P.meta}, nivel ${P.nivel}, equipo ${P.eq}, ${P.dias} días/sem, dieta ${P.dieta}, alergias: ${P.alerg.join(', ')||'ninguna'}.
 METAS DIARIAS: ${T.kcal} kcal, P ${T.p} g, C ${T.c} g, G ${T.g} g, agua ${T.agua} vasos.
